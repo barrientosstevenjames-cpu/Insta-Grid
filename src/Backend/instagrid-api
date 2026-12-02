@@ -6,7 +6,7 @@ const cors = require('cors');
 const path = require('path');
 
 const app = express();
-const port = Number(process.env.PORT) || 3000;
+const port = Number(process.env.PORT) || 3001;
 const db = new sqlite3.Database(
   process.env.DB_PATH || path.join(__dirname, 'instagrid.db')
 );

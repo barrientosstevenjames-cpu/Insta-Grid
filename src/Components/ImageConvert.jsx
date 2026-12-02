@@ -4,7 +4,7 @@ import {
   getFileBaseName,
   getFileExtension,
   loadImage,
-} from './imageUtils';
+} from '../Backend/imageUtils';
 
 const SIZE_OPTIONS = [
   { id: 'square', label: 'Square / US passport · 2 × 2 in', width: 600, height: 600 },
@@ -88,8 +88,7 @@ function ImageConvert({ file, onCreate }) {
       <div className="tool-panel__heading">
         <span className="tool-panel__number">01</span>
         <div>
-          <h2 id="resize-title">Resize for print</h2>
-          <p>Make a passport photo, square image, or custom size.</p>
+          <h2 id="resize-title">Resize</h2>
         </div>
       </div>
 
