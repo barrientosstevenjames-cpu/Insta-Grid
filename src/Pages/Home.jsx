@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../AuthContext';
 import Download from '../Components/Download';
 import DragnDrop from '../Components/DragnDrop';
 import ImageConvert from '../Components/ImageConvert';
@@ -6,6 +8,7 @@ import ImageCutter from '../Components/ImageCutter';
 import './Home.css';
 
 function Home() {
+  const { user, loading, logout } = useAuth();
   const [file, setFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState('');
   const [uploadError, setUploadError] = useState('');
@@ -37,6 +40,17 @@ function Home() {
     <main className="home-page">
       <div className="home-page__content">
         <header className="home-header">
+          {!loading && (user ? (
+            <>
+              <span>{user.username}</span>
+              <button type="button" onClick={logout}>Log out</button>
+            </>
+          ) : (
+            <>
+              <Link to="/login">Log in</Link>
+              <Link to="/signup">Sign up</Link>
+            </>
+          ))}
         </header>
 
         <section className="intro">
