@@ -5,6 +5,7 @@ import Download from '../Components/Download';
 import DragnDrop from '../Components/DragnDrop';
 import ImageConvert from '../Components/ImageConvert';
 import ImageCutter from '../Components/ImageCutter';
+import Preview from '../Components/Preview';
 import './Home.css';
 
 function Home() {
@@ -75,11 +76,11 @@ function Home() {
             </div>
 
             <aside className="home-sidebar">
-              <section className="source-preview" aria-label="Selected image">
-                <h2>Selected image</h2>
-                <img src={previewUrl} alt="Selected original" />
-                <p>{file.name}</p>
-              </section>
+              <Preview
+                originalUrl={previewUrl}
+                originalName={file.name}
+                images={outputImages}
+              />
               <Download images={outputImages} />
             </aside>
           </div>

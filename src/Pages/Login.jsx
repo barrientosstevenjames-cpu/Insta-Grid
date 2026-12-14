@@ -25,7 +25,7 @@ function Login() {
       if (!response.ok) throw new Error(data.error || 'Login failed.');
 
       saveSession(data.token, { id: data.userId, username: data.username });
-      navigate('/');
+      navigate('/Home');
     } catch (loginError) {
       setError(loginError.message);
     } finally {

@@ -5,12 +5,15 @@ function Preview({ originalUrl, originalName, images }) {
   const [selectedImageName, setSelectedImageName] = useState('');
 
   useEffect(() => {
-    const previews = images.map((image) => ({
-      ...image,
-      url: URL.createObjectURL(image.blob),
-    }));
+    const previews = images
+      .filter((image) => image.blob instanceof Blob)
+      .map((image) => ({
+        ...image,
+        url: URL.createObjectURL(image.blob),
+      }));
 
     setPreviewImages(previews);
+    setSelectedImageName(previews[0]?.name || '');
     return () => previews.forEach((image) => URL.revokeObjectURL(image.url));
   }, [images]);
 

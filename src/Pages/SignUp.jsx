@@ -25,7 +25,7 @@ function SignUp() {
       if (!response.ok) throw new Error(data.error || 'Registration failed.');
 
       saveSession(data.token, { id: data.userId, username: data.username });
-      navigate('/');
+      navigate('/Home');
     } catch (signupError) {
       setError(signupError.message);
     } finally {
