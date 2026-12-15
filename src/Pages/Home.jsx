@@ -15,6 +15,7 @@ function Home() {
   const [previewUrl, setPreviewUrl] = useState('');
   const [uploadError, setUploadError] = useState('');
   const [outputImages, setOutputImages] = useState([]);
+  const [gridLayout, setGridLayout] = useState({ rows: 2, columns: 2 });
 
   useEffect(() => {
     if (!file) {
@@ -40,6 +41,7 @@ function Home() {
 
     setFile(nextFile);
     setOutputImages([]);
+    setGridLayout({ rows: 2, columns: 2 });
     setUploadError('');
   }
 
@@ -77,8 +79,18 @@ function Home() {
         {file ? (
           <div className="workspace">
             <div className="tool-stack">
-              <ImageConvert file={file} onCreate={setOutputImages} />
-              <ImageCutter file={file} onCreate={setOutputImages} />
+              <ImageConvert
+                file={file}
+                onCreate={(images) => {
+                  setOutputImages(images);
+                  setGridLayout(null);
+                }}
+              />
+              <ImageCutter
+                file={file}
+                onCreate={setOutputImages}
+                onGridChange={setGridLayout}
+              />
             </div>
 
             <aside className="home-sidebar">
@@ -86,6 +98,7 @@ function Home() {
                 originalUrl={previewUrl}
                 originalName={file.name}
                 images={outputImages}
+                gridLayout={gridLayout}
               />
               <Download images={outputImages} />
             </aside>

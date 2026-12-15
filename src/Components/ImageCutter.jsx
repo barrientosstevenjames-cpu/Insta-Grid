@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   canvasToBlob,
   getFileBaseName,
@@ -13,7 +13,7 @@ const GRID_OPTIONS = [
   { id: 'custom', label: 'Custom grid', rows: 2, columns: 2 },
 ];
 
-function ImageCutter({ file, onCreate }) {
+function ImageCutter({ file, onCreate, onGridChange }) {
   const [gridId, setGridId] = useState('2x2');
   const [rows, setRows] = useState(2);
   const [columns, setColumns] = useState(2);
@@ -24,6 +24,10 @@ function ImageCutter({ file, onCreate }) {
   const selectedGrid = GRID_OPTIONS.find((option) => option.id === gridId);
   const outputRows = gridId === 'custom' ? Number(rows) : selectedGrid.rows;
   const outputColumns = gridId === 'custom' ? Number(columns) : selectedGrid.columns;
+
+  useEffect(() => {
+    onGridChange?.({ rows: outputRows, columns: outputColumns });
+  }, [outputRows, outputColumns, onGridChange]);
 
   function chooseGrid(event) {
     const nextGrid = GRID_OPTIONS.find((option) => option.id === event.target.value);
@@ -95,6 +99,10 @@ function ImageCutter({ file, onCreate }) {
           pieces.push({
             name: `${baseName}-row-${row + 1}-column-${column + 1}.${extension}`,
             blob,
+            rows: outputRows,
+            columns: outputColumns,
+            row: row + 1,
+            column: column + 1,
           });
         }
       }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-function Preview({ originalUrl, originalName, images }) {
+function Preview({ originalUrl, originalName, images, gridLayout = { rows: 2, columns: 2 } }) {
   const [previewImages, setPreviewImages] = useState([]);
   const [selectedImageName, setSelectedImageName] = useState('');
 
@@ -19,6 +19,14 @@ function Preview({ originalUrl, originalName, images }) {
 
   const selectedImage = previewImages.find((image) => image.name === selectedImageName)
     || previewImages[0];
+  const actualRows = gridLayout?.rows;
+  const actualColumns = gridLayout?.columns;
+  const previewRows = Number.isInteger(actualRows)
+    ? Math.min(10, Math.max(1, actualRows))
+    : 2;
+  const previewColumns = Number.isInteger(actualColumns)
+    ? Math.min(10, Math.max(1, actualColumns))
+    : 2;
 
   return (
     <section className="source-preview" aria-labelledby="preview-title">
@@ -26,7 +34,18 @@ function Preview({ originalUrl, originalName, images }) {
       <div className="comparison">
         <figure className="comparison__item">
           <figcaption>Before</figcaption>
-          <img src={originalUrl} alt={`Original image: ${originalName}`} />
+          <div className="grid-preview">
+            <img src={originalUrl} alt={`Original image: ${originalName}`} />
+            {gridLayout && (
+              <div
+                className="grid-preview__overlay"
+                aria-label={`${previewRows} rows by ${previewColumns} columns`}
+                style={{
+                  backgroundSize: `${100 / previewColumns}% ${100 / previewRows}%`,
+                }}
+              />
+            )}
+          </div>
           <p title={originalName}>{originalName}</p>
         </figure>
 

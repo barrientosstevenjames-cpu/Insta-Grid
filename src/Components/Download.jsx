@@ -14,28 +14,38 @@ function formatBytes(bytes) {
 function Download({ images = [] }) {
   const image = images[0] || null;
   const [previewUrl, setPreviewUrl] = useState('');
+  const [piecePreviews, setPiecePreviews] = useState([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (!image) {
       setPreviewUrl('');
+      setPiecePreviews([]);
       setError('');
       return undefined;
     }
 
     if (!(image.blob instanceof Blob)) {
       setPreviewUrl('');
+      setPiecePreviews([]);
       setError('This image is not available to download.');
       return undefined;
     }
 
-    const url = URL.createObjectURL(image.blob);
-    setPreviewUrl(url);
+    const previews = images
+      .filter((item) => item.blob instanceof Blob)
+      .map((item) => ({
+        ...item,
+        url: URL.createObjectURL(item.blob),
+      }));
+
+    setPreviewUrl(previews[0]?.url || '');
+    setPiecePreviews(previews);
     setError('');
 
-    return () => URL.revokeObjectURL(url);
-  }, [image]);
+    return () => previews.forEach((item) => URL.revokeObjectURL(item.url));
+  }, [images, image]);
 
   function downloadBlob(blob, name) {
     const url = URL.createObjectURL(blob);
@@ -119,8 +129,16 @@ function Download({ images = [] }) {
               <div className="download-piece-list__heading">
                 <strong>{images.length} pieces</strong>
               </div>
-              {images.map((item, index) => (
+              {piecePreviews.map((item, index) => (
                 <div className="download-piece" key={item.name || index}>
+                  <button
+                    className="download-piece__preview"
+                    type="button"
+                    onClick={() => handleDownload(item)}
+                    aria-label={`Download ${item.name || `piece ${index + 1}`}`}
+                  >
+                    <img src={item.url} alt="" />
+                  </button>
                   <span title={item.name}>{item.name || `Piece ${index + 1}`}</span>
                   <button
                     type="button"
