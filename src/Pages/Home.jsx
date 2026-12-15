@@ -12,7 +12,7 @@ import {
   getHistory,
   restoreHistoryFile,
   saveHistoryBatch,
-} from '../Backend/historyUtils';
+} from '../../backend/historyUtils';
 import './Home.css';
 
 function Home() {

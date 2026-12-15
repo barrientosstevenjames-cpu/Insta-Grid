@@ -4,7 +4,7 @@ import {
   getFileBaseName,
   getFileExtension,
   loadImage,
-} from '../Backend/imageUtils';
+} from '../../backend/imageUtils';
 
 const GRID_OPTIONS = [
   { id: '2x2', label: '2 × 2 grid', rows: 2, columns: 2 },

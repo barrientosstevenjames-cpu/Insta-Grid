@@ -4,7 +4,7 @@ import {
   getFileBaseName,
   getFileExtension,
   loadImage,
-} from '../Backend/imageUtils';
+} from '../../backend/imageUtils';
 
 const SIZE_OPTIONS = [
   { id: 'square', label: 'Square / US passport · 2 × 2 in', width: 600, height: 600 },

@@ -55,11 +55,6 @@ function requireAuth(req, res, next) {
 
 async function initializeDatabase() {
   db.exec('PRAGMA foreign_keys = ON');
-  db.exec('DROP TABLE IF EXISTS comments');
-  db.exec('DROP TABLE IF EXISTS likes');
-  db.exec('DROP TABLE IF EXISTS follows');
-  db.exec('DROP TABLE IF EXISTS posts');
-  db.exec('DROP TABLE IF EXISTS sessions');
 
   const schema = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
   db.exec(schema);
