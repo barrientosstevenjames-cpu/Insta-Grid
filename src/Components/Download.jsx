@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import JSZip from 'jszip';
 
 function formatBytes(bytes) {
   if (!Number.isFinite(bytes) || bytes < 1) return 'Unknown size';
@@ -14,6 +15,7 @@ function Download({ images = [] }) {
   const image = images[0] || null;
   const [previewUrl, setPreviewUrl] = useState('');
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (!image) {
@@ -35,25 +37,54 @@ function Download({ images = [] }) {
     return () => URL.revokeObjectURL(url);
   }, [image]);
 
-  function handleDownload() {
-    if (!image || !(image.blob instanceof Blob)) {
+  function downloadBlob(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = name || 'image';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
+
+  function handleDownload(selectedImage) {
+    if (!selectedImage || !(selectedImage.blob instanceof Blob)) {
       setError('This image is not available to download.');
       return;
     }
 
     try {
-      const url = URL.createObjectURL(image.blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = image.name || 'image';
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-
-      window.setTimeout(() => URL.revokeObjectURL(url), 0);
+      downloadBlob(selectedImage.blob, selectedImage.name);
       setError('');
     } catch (downloadError) {
       setError(downloadError.message || 'The image could not be downloaded.');
+    }
+  }
+
+  async function handleDownloadAll() {
+    const downloadableImages = images.filter((item) => item.blob instanceof Blob);
+    if (downloadableImages.length !== images.length || downloadableImages.length === 0) {
+      setError('Some images are not available to download.');
+      return;
+    }
+
+    setBusy(true);
+    setError('');
+
+    try {
+      const zip = new JSZip();
+      downloadableImages.forEach((item) => {
+        zip.file(item.name || 'image', item.blob);
+      });
+
+      const zipBlob = await zip.generateAsync({ type: 'blob' });
+      downloadBlob(zipBlob, 'instagrid-pieces.zip');
+    } catch (downloadError) {
+      setError(downloadError.message || 'The ZIP file could not be created.');
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -83,14 +114,46 @@ function Download({ images = [] }) {
 
           {error && <p className="download-panel__error" role="alert">{error}</p>}
 
-          <button
-            className="download-panel__button"
-            type="button"
-            onClick={handleDownload}
-            disabled={!(image.blob instanceof Blob)}
-          >
-            Download image
-          </button>
+          {images.length > 1 && (
+            <div className="download-piece-list">
+              <div className="download-piece-list__heading">
+                <strong>{images.length} pieces</strong>
+              </div>
+              {images.map((item, index) => (
+                <div className="download-piece" key={item.name || index}>
+                  <span title={item.name}>{item.name || `Piece ${index + 1}`}</span>
+                  <button
+                    type="button"
+                    onClick={() => handleDownload(item)}
+                    disabled={!(item.blob instanceof Blob)}
+                    aria-label={`Download ${item.name || `piece ${index + 1}`}`}
+                  >
+                    Download
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {images.length > 1 ? (
+            <button
+              className="download-panel__button"
+              type="button"
+              onClick={handleDownloadAll}
+              disabled={busy}
+            >
+              {busy ? 'Creating ZIP...' : 'Download all'}
+            </button>
+          ) : (
+            <button
+              className="download-panel__button"
+              type="button"
+              onClick={() => handleDownload(image)}
+              disabled={!(image.blob instanceof Blob)}
+            >
+              Download image
+            </button>
+          )}
         </>
       )}
     </section>

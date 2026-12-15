@@ -37,17 +37,19 @@ export function AuthProvider({ children }) {
     setUser(nextUser);
   }
 
-  async function logout() {
-    if (token) {
-      await fetch('/api/logout', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
-      }).catch(() => {});
-    }
+  function logout() {
+    const logoutToken = token;
 
     sessionStorage.removeItem(TOKEN_KEY);
     setToken(null);
     setUser(null);
+
+    if (logoutToken) {
+      fetch('/api/logout', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${logoutToken}` },
+      }).catch(() => {});
+    }
   }
 
   return (

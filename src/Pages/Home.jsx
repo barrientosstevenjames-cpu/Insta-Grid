@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../AuthContext';
 import Download from '../Components/Download';
 import DragnDrop from '../Components/DragnDrop';
@@ -9,6 +9,7 @@ import Preview from '../Components/Preview';
 import './Home.css';
 
 function Home() {
+  const navigate = useNavigate();
   const { user, loading, logout } = useAuth();
   const [file, setFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState('');
@@ -25,6 +26,11 @@ function Home() {
     setPreviewUrl(url);
     return () => URL.revokeObjectURL(url);
   }, [file]);
+
+  function handleLogout() {
+    logout();
+    navigate('/', { replace: true });
+  }
 
   function handleImageSelect(nextFile, error) {
     if (error) {
@@ -44,7 +50,7 @@ function Home() {
           {!loading && (user ? (
             <>
               <span>{user.username}</span>
-              <button type="button" onClick={logout}>Log out</button>
+              <button type="button" onClick={handleLogout}>Log out</button>
             </>
           ) : (
             <>
