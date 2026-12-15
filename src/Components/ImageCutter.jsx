@@ -13,7 +13,7 @@ const GRID_OPTIONS = [
   { id: 'custom', label: 'Custom grid', rows: 2, columns: 2 },
 ];
 
-function ImageCutter({ file, onCreate, onGridChange }) {
+function ImageCutter({ file, onCreate, onGridChange, initialSettings, resetKey }) {
   const [gridId, setGridId] = useState('2x2');
   const [rows, setRows] = useState(2);
   const [columns, setColumns] = useState(2);
@@ -24,6 +24,15 @@ function ImageCutter({ file, onCreate, onGridChange }) {
   const selectedGrid = GRID_OPTIONS.find((option) => option.id === gridId);
   const outputRows = gridId === 'custom' ? Number(rows) : selectedGrid.rows;
   const outputColumns = gridId === 'custom' ? Number(columns) : selectedGrid.columns;
+
+  useEffect(() => {
+    if (!initialSettings) return;
+    setGridId(initialSettings.gridId || '2x2');
+    setRows(initialSettings.rows || 2);
+    setColumns(initialSettings.columns || 2);
+    setFormat(initialSettings.format || 'image/jpeg');
+    setError('');
+  }, [initialSettings, resetKey]);
 
   useEffect(() => {
     onGridChange?.({ rows: outputRows, columns: outputColumns });
@@ -107,7 +116,15 @@ function ImageCutter({ file, onCreate, onGridChange }) {
         }
       }
 
-      onCreate(pieces);
+      onCreate(pieces, {
+        type: 'cut',
+        settings: {
+          gridId,
+          rows: outputRows,
+          columns: outputColumns,
+          format,
+        },
+      });
     } catch (cutError) {
       setError(cutError.message);
     } finally {

@@ -437,13 +437,23 @@
 
 .download-piece-list {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: 6px;
+  max-height: 320px;
+  overflow-y: auto;
   margin: 14px 0;
   border: 2px solid #082d71;
   background: #ffffff;
+  scrollbar-color: #0b3ea8 #dce8ff;
+  scrollbar-width: thin;
 }
 
 .download-piece-list__heading {
+  grid-column: 1 / -1;
+  position: sticky;
+  top: 0;
+  z-index: 1;
   padding: 8px 10px;
   border-bottom: 2px solid #082d71;
   background: #dce8ff;
@@ -454,15 +464,15 @@
 
 .download-piece {
   min-width: 0;
+  min-height: 82px;
   display: grid;
-  grid-template-columns: 56px minmax(0, 1fr) auto;
+  grid-template-columns: 56px minmax(0, 1fr);
+  grid-template-rows: auto auto;
   align-items: center;
-  gap: 8px;
+  gap: 4px 6px;
   padding: 6px;
-}
-
-.download-piece + .download-piece {
-  border-top: 1px solid #b7ceff;
+  border: 1px solid #b7ceff;
+  background: #f8fbff;
 }
 
 .download-piece span {
@@ -472,6 +482,13 @@
   white-space: nowrap;
   color: #51627a;
   font-size: 12px;
+}
+
+.download-piece > button:last-child {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: 30px;
+  padding: 4px 6px;
 }
 
 .download-piece button {
@@ -518,6 +535,123 @@
   cursor: not-allowed;
 }
 
+.history-panel {
+  margin: 24px 0;
+  border: 2px solid #082d71;
+  background: #ffffff;
+  box-shadow: 4px 4px 0 #b7ceff;
+  padding: 16px;
+}
+
+.history-panel__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.history-panel__heading h2 {
+  margin: 0;
+  color: #082d71;
+  font-size: 16px;
+  text-transform: uppercase;
+}
+
+.history-panel__heading button,
+.history-card__actions button {
+  min-height: 34px;
+  border: 2px solid #082d71;
+  border-radius: 0;
+  background: #ffffff;
+  color: #082d71;
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: inset -2px -2px 0 #b7ceff, inset 2px 2px 0 #ffffff;
+}
+
+.history-panel__heading button:disabled,
+.history-card__actions button:disabled {
+  color: #7a8da8;
+  border-color: #7a8da8;
+  cursor: not-allowed;
+}
+
+.history-panel__empty {
+  margin: 0;
+  color: #51627a;
+  font-size: 12px;
+}
+
+.history-list {
+  max-height: 290px;
+  display: grid;
+  gap: 8px;
+  overflow-y: auto;
+  scrollbar-color: #0b3ea8 #dce8ff;
+  scrollbar-width: thin;
+}
+
+.history-card {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #b7ceff;
+  background: #f8fbff;
+  padding: 8px;
+}
+
+.history-card > img {
+  width: 72px;
+  height: 72px;
+  border: 2px solid #082d71;
+  background: #eef5ff;
+  object-fit: cover;
+}
+
+.history-card__info {
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+
+.history-card__info strong,
+.history-card__info span,
+.history-card__info time {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history-card__info strong {
+  color: #082d71;
+  font-size: 12px;
+}
+
+.history-card__info span,
+.history-card__info time {
+  color: #51627a;
+  font-size: 10px;
+}
+
+.history-card__actions {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  gap: 4px;
+}
+
+.history-card__actions button:hover:not(:disabled),
+.history-panel__heading button:hover:not(:disabled) {
+  background: #dce8ff;
+}
+
 @media (max-width: 820px) {
   .workspace {
     grid-template-columns: 1fr;
@@ -533,6 +667,24 @@
 }
 
 @media (max-width: 520px) {
+  .history-panel {
+    padding: 12px;
+  }
+
+  .history-card {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+
+  .history-card > img {
+    width: 56px;
+    height: 56px;
+  }
+
+  .history-card__actions {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .comparison {
     grid-template-columns: 1fr;
   }
@@ -564,6 +716,11 @@
   .grid-preview,
   .comparison__item img {
     height: 180px;
+  }
+
+  .download-piece-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: 240px;
   }
 
   .download-piece {

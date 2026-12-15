@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   canvasToBlob,
   getFileBaseName,
@@ -13,7 +13,7 @@ const SIZE_OPTIONS = [
   { id: 'custom', label: 'Custom size', width: 800, height: 800 },
 ];
 
-function ImageConvert({ file, onCreate }) {
+function ImageConvert({ file, onCreate, initialSettings, resetKey }) {
   const [sizeId, setSizeId] = useState('square');
   const [width, setWidth] = useState(800);
   const [height, setHeight] = useState(800);
@@ -21,6 +21,16 @@ function ImageConvert({ file, onCreate }) {
   const [format, setFormat] = useState('image/jpeg');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!initialSettings) return;
+    setSizeId(initialSettings.sizeId || 'square');
+    setWidth(initialSettings.width || 800);
+    setHeight(initialSettings.height || 800);
+    setFit(initialSettings.fit || 'cover');
+    setFormat(initialSettings.format || 'image/jpeg');
+    setError('');
+  }, [initialSettings, resetKey]);
 
   const selectedSize = SIZE_OPTIONS.find((option) => option.id === sizeId);
   const outputWidth = sizeId === 'custom' ? Number(width) : selectedSize.width;
@@ -75,7 +85,18 @@ function ImageConvert({ file, onCreate }) {
       onCreate([{
         name: `${getFileBaseName(file.name)}-${sizeLabel}.${extension}`,
         blob,
-      }]);
+      }], {
+        type: 'resize',
+        settings: {
+          sizeId,
+          width: Number(width),
+          height: Number(height),
+          fit,
+          format,
+          outputWidth,
+          outputHeight,
+        },
+      });
     } catch (convertError) {
       setError(convertError.message);
     } finally {

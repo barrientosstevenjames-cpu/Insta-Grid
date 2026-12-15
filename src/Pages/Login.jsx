@@ -9,6 +9,7 @@ function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [loginSuccess, setLoginSuccess] = useState(false);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -25,7 +26,10 @@ function Login() {
       if (!response.ok) throw new Error(data.error || 'Login failed.');
 
       saveSession(data.token, { id: data.userId, username: data.username });
-      navigate('/Home');
+      setLoginSuccess(true);
+
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.setTimeout(() => navigate('/Home', { replace: true }), reduceMotion ? 0 : 620);
     } catch (loginError) {
       setError(loginError.message);
     } finally {
@@ -35,6 +39,12 @@ function Login() {
 
   return (
     <main className="auth-page">
+      {loginSuccess && (
+        <div className="pixel-transition" role="status" aria-live="polite" aria-label="Login successful">
+          <div className="pixel-transition__grid" aria-hidden="true" />
+          <span>LOADING</span>
+        </div>
+      )}
       <form className="auth-form" onSubmit={handleSubmit}>
         <h1>Log in</h1>
         <input

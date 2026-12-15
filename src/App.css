@@ -114,6 +114,83 @@
   text-align: left;
 }
 
+.pixel-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #0b3ea8;
+  color: #ffffff;
+  animation: pixel-transition-reveal 620ms steps(8, end) both;
+}
+
+.pixel-transition__grid {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.14) 2px, transparent 2px),
+    linear-gradient(rgba(255, 255, 255, 0.14) 2px, transparent 2px);
+  background-size: 16px 16px;
+  animation: pixel-grid-scan 620ms steps(8, end) both;
+}
+
+.pixel-transition span {
+  position: relative;
+  z-index: 1;
+  border: 2px solid #ffffff;
+  background: #082d71;
+  padding: 10px 12px;
+  font-size: 12px;
+  box-shadow: 4px 4px 0 #b7ceff;
+  animation: pixel-label-blink 620ms steps(3, end) both;
+}
+
+@keyframes pixel-transition-reveal {
+  0% {
+    clip-path: inset(50% 0 50% 0);
+  }
+  35% {
+    clip-path: inset(0 0 0 0);
+  }
+  75% {
+    clip-path: inset(0 0 0 0);
+  }
+  100% {
+    clip-path: inset(0 0 100% 0);
+  }
+}
+
+@keyframes pixel-grid-scan {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes pixel-label-blink {
+  0%, 55% {
+    opacity: 1;
+  }
+  56%, 72% {
+    opacity: 0;
+  }
+  73%, 100% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pixel-transition,
+  .pixel-transition__grid,
+  .pixel-transition span {
+    animation-duration: 1ms;
+  }
+}
+
 @media (max-width: 520px) {
   .auth-page {
     align-items: start;

@@ -6,6 +6,13 @@ import DragnDrop from '../Components/DragnDrop';
 import ImageConvert from '../Components/ImageConvert';
 import ImageCutter from '../Components/ImageCutter';
 import Preview from '../Components/Preview';
+import {
+  clearHistory,
+  deleteHistoryBatch,
+  getHistory,
+  restoreHistoryFile,
+  saveHistoryBatch,
+} from '../Backend/historyUtils';
 import './Home.css';
 
 function Home() {
@@ -16,6 +23,11 @@ function Home() {
   const [uploadError, setUploadError] = useState('');
   const [outputImages, setOutputImages] = useState([]);
   const [gridLayout, setGridLayout] = useState({ rows: 2, columns: 2 });
+  const [historyItems, setHistoryItems] = useState([]);
+  const [historyUrls, setHistoryUrls] = useState([]);
+  const [resizeSettings, setResizeSettings] = useState(null);
+  const [cutterSettings, setCutterSettings] = useState(null);
+  const [restoreKey, setRestoreKey] = useState(0);
 
   useEffect(() => {
     if (!file) {
@@ -28,9 +40,71 @@ function Home() {
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
+  useEffect(() => {
+    getHistory().then(setHistoryItems).catch(() => setHistoryItems([]));
+  }, []);
+
+  useEffect(() => {
+    const previews = historyItems
+      .filter((item) => item.previewBlob instanceof Blob)
+      .map((item) => ({ id: item.id, url: URL.createObjectURL(item.previewBlob) }));
+    setHistoryUrls(previews);
+    return () => previews.forEach((item) => URL.revokeObjectURL(item.url));
+  }, [historyItems]);
+
+  async function refreshHistory() {
+    setHistoryItems(await getHistory());
+  }
+
+  async function saveGeneratedBatch(images, metadata) {
+    if (!file || !images?.length || !metadata) return;
+
+    const batch = {
+      id: crypto.randomUUID(),
+      createdAt: Date.now(),
+      originalName: file.name,
+      originalBlob: file,
+      previewBlob: images[0]?.blob,
+      images: images.map((image) => ({ name: image.name, blob: image.blob })),
+      type: metadata.type,
+      settings: metadata.settings,
+    };
+
+    await saveHistoryBatch(batch);
+    await refreshHistory();
+  }
+
   function handleLogout() {
     logout();
     navigate('/', { replace: true });
+  }
+
+  async function handleRestore(batch) {
+    try {
+      const restoredFile = restoreHistoryFile(batch);
+      setFile(restoredFile);
+      setOutputImages(batch.images || []);
+      setResizeSettings(batch.type === 'resize' ? batch.settings : null);
+      setCutterSettings(batch.type === 'cut' ? batch.settings : null);
+      setGridLayout(batch.type === 'cut'
+        ? { rows: batch.settings.rows, columns: batch.settings.columns }
+        : null);
+      setRestoreKey((value) => value + 1);
+      setUploadError('');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (restoreError) {
+      setUploadError(restoreError.message);
+    }
+  }
+
+  async function handleDeleteBatch(id) {
+    await deleteHistoryBatch(id);
+    await refreshHistory();
+  }
+
+  async function handleClearHistory() {
+    await clearHistory();
+    await refreshHistory();
   }
 
   function handleImageSelect(nextFile, error) {
@@ -76,19 +150,65 @@ function Home() {
           {uploadError && <p className="form-error" role="alert">{uploadError}</p>}
         </section>
 
+        <section className="history-panel" aria-labelledby="history-title">
+          <div className="history-panel__heading">
+            <h2 id="history-title">Batch history</h2>
+            {historyItems.length > 0 && (
+              <button type="button" onClick={handleClearHistory}>Clear all</button>
+            )}
+          </div>
+
+          {historyItems.length === 0 ? (
+            <p className="history-panel__empty">Generated batches are saved locally on this browser.</p>
+          ) : (
+            <div className="history-list">
+              {historyItems.map((batch) => {
+                const preview = historyUrls.find((item) => item.id === batch.id);
+                const summary = batch.type === 'cut'
+                  ? `${batch.settings.rows} × ${batch.settings.columns} cut`
+                  : `${batch.settings.outputWidth} × ${batch.settings.outputHeight} resize`;
+                return (
+                  <article className="history-card" key={batch.id}>
+                    {preview && <img src={preview.url} alt="Saved batch preview" />}
+                    <div className="history-card__info">
+                      <strong title={batch.originalName}>{batch.originalName}</strong>
+                      <span>{summary}</span>
+                      <time>{new Date(batch.createdAt).toLocaleString()}</time>
+                    </div>
+                    <div className="history-card__actions">
+                      <button type="button" onClick={() => handleRestore(batch)}>Restore</button>
+                      <button type="button" onClick={() => handleDeleteBatch(batch.id)}>Delete</button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
         {file ? (
           <div className="workspace">
             <div className="tool-stack">
               <ImageConvert
                 file={file}
-                onCreate={(images) => {
+                initialSettings={resizeSettings}
+                resetKey={restoreKey}
+                onCreate={(images, metadata) => {
                   setOutputImages(images);
                   setGridLayout(null);
+                  setResizeSettings(metadata.settings);
+                  saveGeneratedBatch(images, metadata).catch(() => {});
                 }}
               />
               <ImageCutter
                 file={file}
-                onCreate={setOutputImages}
+                initialSettings={cutterSettings}
+                resetKey={restoreKey}
+                onCreate={(images, metadata) => {
+                  setOutputImages(images);
+                  setCutterSettings(metadata.settings);
+                  saveGeneratedBatch(images, metadata).catch(() => {});
+                }}
                 onGridChange={setGridLayout}
               />
             </div>
