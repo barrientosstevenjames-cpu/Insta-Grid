@@ -12,7 +12,7 @@ import {
   getHistory,
   restoreHistoryFile,
   saveHistoryBatch,
-} from '../../backend/historyUtils';
+} from '../Utils/historyUtils';
 import './Home.css';
 
 function Home() {
@@ -25,6 +25,7 @@ function Home() {
   const [gridLayout, setGridLayout] = useState({ rows: 2, columns: 2 });
   const [historyItems, setHistoryItems] = useState([]);
   const [historyUrls, setHistoryUrls] = useState([]);
+  const [historyError, setHistoryError] = useState('');
   const [resizeSettings, setResizeSettings] = useState(null);
   const [cutterSettings, setCutterSettings] = useState(null);
   const [restoreKey, setRestoreKey] = useState(0);
@@ -41,7 +42,9 @@ function Home() {
   }, [file]);
 
   useEffect(() => {
-    getHistory().then(setHistoryItems).catch(() => setHistoryItems([]));
+    getHistory()
+      .then(setHistoryItems)
+      .catch(() => setHistoryError('Saved history could not be loaded.'));
   }, []);
 
   useEffect(() => {
@@ -54,6 +57,7 @@ function Home() {
 
   async function refreshHistory() {
     setHistoryItems(await getHistory());
+    setHistoryError('');
   }
 
   async function saveGeneratedBatch(images, metadata) {
@@ -98,13 +102,21 @@ function Home() {
   }
 
   async function handleDeleteBatch(id) {
-    await deleteHistoryBatch(id);
-    await refreshHistory();
+    try {
+      await deleteHistoryBatch(id);
+      await refreshHistory();
+    } catch {
+      setHistoryError('Saved history could not be updated.');
+    }
   }
 
   async function handleClearHistory() {
-    await clearHistory();
-    await refreshHistory();
+    try {
+      await clearHistory();
+      await refreshHistory();
+    } catch {
+      setHistoryError('Saved history could not be updated.');
+    }
   }
 
   function handleImageSelect(nextFile, error) {
@@ -157,6 +169,7 @@ function Home() {
               <button type="button" onClick={handleClearHistory}>Clear all</button>
             )}
           </div>
+          {historyError && <p className="form-error" role="alert">{historyError}</p>}
 
           {historyItems.length === 0 ? (
             <p className="history-panel__empty">Generated batches are saved locally on this browser.</p>
@@ -197,7 +210,8 @@ function Home() {
                   setOutputImages(images);
                   setGridLayout(null);
                   setResizeSettings(metadata.settings);
-                  saveGeneratedBatch(images, metadata).catch(() => {});
+                  saveGeneratedBatch(images, metadata)
+                    .catch(() => setHistoryError('This batch could not be saved to local history.'));
                 }}
               />
               <ImageCutter
@@ -207,7 +221,8 @@ function Home() {
                 onCreate={(images, metadata) => {
                   setOutputImages(images);
                   setCutterSettings(metadata.settings);
-                  saveGeneratedBatch(images, metadata).catch(() => {});
+                  saveGeneratedBatch(images, metadata)
+                    .catch(() => setHistoryError('This batch could not be saved to local history.'));
                 }}
                 onGridChange={setGridLayout}
               />

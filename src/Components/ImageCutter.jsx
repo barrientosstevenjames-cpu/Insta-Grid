@@ -4,7 +4,7 @@ import {
   getFileBaseName,
   getFileExtension,
   loadImage,
-} from '../../backend/imageUtils';
+} from '../Utils/imageUtils';
 
 const GRID_OPTIONS = [
   { id: '2x2', label: '2 × 2 grid', rows: 2, columns: 2 },
@@ -21,7 +21,7 @@ function ImageCutter({ file, onCreate, onGridChange, initialSettings, resetKey }
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const selectedGrid = GRID_OPTIONS.find((option) => option.id === gridId);
+  const selectedGrid = GRID_OPTIONS.find((option) => option.id === gridId) || GRID_OPTIONS[0];
   const outputRows = gridId === 'custom' ? Number(rows) : selectedGrid.rows;
   const outputColumns = gridId === 'custom' ? Number(columns) : selectedGrid.columns;
 
@@ -144,7 +144,7 @@ function ImageCutter({ file, onCreate, onGridChange, initialSettings, resetKey }
 
       <div className="form-field">
         <label htmlFor="cut-grid">Grid size</label>
-        <select id="cut-grid" value={gridId} onChange={chooseGrid}>
+        <select id="cut-grid" value={gridId} onChange={chooseGrid} disabled={busy}>
           {GRID_OPTIONS.map((option) => (
             <option key={option.id} value={option.id}>{option.label}</option>
           ))}
@@ -162,6 +162,7 @@ function ImageCutter({ file, onCreate, onGridChange, initialSettings, resetKey }
               max="10"
               value={rows}
               onChange={(event) => setRows(event.target.value)}
+              disabled={busy}
             />
           </div>
           <div className="form-field">
@@ -173,6 +174,7 @@ function ImageCutter({ file, onCreate, onGridChange, initialSettings, resetKey }
               max="10"
               value={columns}
               onChange={(event) => setColumns(event.target.value)}
+              disabled={busy}
             />
           </div>
         </div>
@@ -184,6 +186,7 @@ function ImageCutter({ file, onCreate, onGridChange, initialSettings, resetKey }
           id="cut-format"
           value={format}
           onChange={(event) => setFormat(event.target.value)}
+          disabled={busy}
         >
           <option value="image/jpeg">JPEG</option>
           <option value="image/png">PNG</option>

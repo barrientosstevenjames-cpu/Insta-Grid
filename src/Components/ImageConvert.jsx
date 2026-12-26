@@ -4,7 +4,7 @@ import {
   getFileBaseName,
   getFileExtension,
   loadImage,
-} from '../../backend/imageUtils';
+} from '../Utils/imageUtils';
 
 const SIZE_OPTIONS = [
   { id: 'square', label: 'Square / US passport · 2 × 2 in', width: 600, height: 600 },
@@ -32,7 +32,7 @@ function ImageConvert({ file, onCreate, initialSettings, resetKey }) {
     setError('');
   }, [initialSettings, resetKey]);
 
-  const selectedSize = SIZE_OPTIONS.find((option) => option.id === sizeId);
+  const selectedSize = SIZE_OPTIONS.find((option) => option.id === sizeId) || SIZE_OPTIONS[0];
   const outputWidth = sizeId === 'custom' ? Number(width) : selectedSize.width;
   const outputHeight = sizeId === 'custom' ? Number(height) : selectedSize.height;
 
@@ -66,8 +66,10 @@ function ImageConvert({ file, onCreate, initialSettings, resetKey }) {
       const context = canvas.getContext('2d');
       if (!context) throw new Error('Your browser could not prepare the resized image.');
 
-      context.fillStyle = '#ffffff';
-      context.fillRect(0, 0, outputWidth, outputHeight);
+      if (format === 'image/jpeg' || fit === 'contain') {
+        context.fillStyle = '#ffffff';
+        context.fillRect(0, 0, outputWidth, outputHeight);
+      }
 
       const scale = fit === 'cover'
         ? Math.max(outputWidth / image.width, outputHeight / image.height)
@@ -115,7 +117,7 @@ function ImageConvert({ file, onCreate, initialSettings, resetKey }) {
 
       <div className="form-field">
         <label htmlFor="convert-size">Output size</label>
-        <select id="convert-size" value={sizeId} onChange={chooseSize}>
+        <select id="convert-size" value={sizeId} onChange={chooseSize} disabled={busy}>
           {SIZE_OPTIONS.map((option) => (
             <option key={option.id} value={option.id}>{option.label}</option>
           ))}
@@ -132,6 +134,7 @@ function ImageConvert({ file, onCreate, initialSettings, resetKey }) {
               min="1"
               value={width}
               onChange={(event) => setWidth(event.target.value)}
+              disabled={busy}
             />
           </div>
           <div className="form-field">
@@ -142,6 +145,7 @@ function ImageConvert({ file, onCreate, initialSettings, resetKey }) {
               min="1"
               value={height}
               onChange={(event) => setHeight(event.target.value)}
+              disabled={busy}
             />
           </div>
         </div>
@@ -149,7 +153,12 @@ function ImageConvert({ file, onCreate, initialSettings, resetKey }) {
 
       <div className="form-field">
         <label htmlFor="convert-fit">Image fit</label>
-        <select id="convert-fit" value={fit} onChange={(event) => setFit(event.target.value)}>
+        <select
+          id="convert-fit"
+          value={fit}
+          onChange={(event) => setFit(event.target.value)}
+          disabled={busy}
+        >
           <option value="cover">Crop to fill</option>
           <option value="contain">Fit whole image on white</option>
         </select>
@@ -161,6 +170,7 @@ function ImageConvert({ file, onCreate, initialSettings, resetKey }) {
           id="convert-format"
           value={format}
           onChange={(event) => setFormat(event.target.value)}
+          disabled={busy}
         >
           <option value="image/jpeg">JPEG</option>
           <option value="image/png">PNG</option>
